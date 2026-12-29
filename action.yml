@@ -1,0 +1,48 @@
+name: "TAVARDT: Verificador de Arquivos Expostos & LGPD / ANPD"
+description: "Detecta .env, .git e dumps SQL expostos antes de incidentes sob o Art. 48 da LGPD e ANPD."
+author: "TAVARDT"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  target:
+    description: "URL base de produção ou staging para inspecionar"
+    required: true
+  strict:
+    description: "Falhar o workflow se qualquer arquivo sensível exposto for encontrado"
+    required: false
+    default: "true"
+  format:
+    description: "Formato de saída: scorecard, markdown ou json"
+    required: false
+    default: "markdown"
+outputs:
+  report:
+    description: "Relatório gerado pela auditoria"
+    value: ${{ steps.audit.outputs.report }}
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run TAVARDT Exposed Files Audit
+      id: audit
+      shell: bash
+      run: |
+        FLAGS=""
+        if [ "${{ inputs.format }}" = "json" ]; then
+          FLAGS="$FLAGS --json"
+        elif [ "${{ inputs.format }}" = "markdown" ]; then
+          FLAGS="$FLAGS --markdown"
+        fi
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          FLAGS="$FLAGS --strict"
+        fi
+        OUTPUT=$(python "${{ github.action_path }}/scanner.py" "${{ inputs.target }}" $FLAGS)
+        echo "$OUTPUT"
+        EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+        echo "report<<$EOF" >> "$GITHUB_OUTPUT"
+        echo "$OUTPUT" >> "$GITHUB_OUTPUT"
+        echo "$EOF" >> "$GITHUB_OUTPUT"
