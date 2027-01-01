@@ -103,4 +103,4 @@ Não. Realiza apenas requisições GET pontuais nas 12 rotas críticas conhecida
 
 Distribuído sob a Licença MIT. Consulte [LICENSE](LICENSE).
 
-© 2026 TAVARDT.
+© 2027 TAVARDT.
